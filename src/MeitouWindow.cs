@@ -14,15 +14,13 @@ static class MeitouWindow
     const string Id = "work";
     const float Width = 960, Height = 680;
 
-    // ModInterface.OpenWindow("work") looks the panel up by this name, so the panel is registered under it
     internal static string PanelId => Id;
-
-    static string _panelName = "";
 
     public static void Register(ModContext context, WorkUi ui)
     {
-        _panelName = "mod:" + context.Id + ":" + Id;
-        context.MeitouUi.AddPanel(_panelName, new MeitouPanelOptions("Work manager", Width, Height), (_, canvas, rect) => Draw(ui, canvas, rect));
+        // OpenWindow finds the window under its plain name since Meitou 0.47, and under the long one before that. Only one of the two ever opens
+        foreach (string name in new[] { Id, "mod:" + context.Id + ":" + Id })
+            context.MeitouUi.AddPanel(name, new MeitouPanelOptions("Work manager", Width, Height), (_, canvas, rect) => Draw(ui, canvas, rect));
         ModMenu.Add(context, "work", 10, quick: false, (canvas, rect, menu) =>
         {
             bool open = context.Interface.IsWindowOpen(Id);
