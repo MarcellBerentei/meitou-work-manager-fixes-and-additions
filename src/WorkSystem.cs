@@ -527,6 +527,8 @@ sealed class WorkSystem(string? debugPath) : ITickSystem, IModSaveData, IWorldRe
             foreach (var s in stations)
             {
                 if (!s.Dummy || !person.Near(s) || s.Config.Rule == StationRule.Off || person.Skill(s.Data.Stat) >= s.Cap || jobs.Exists(j => j.Item2 == s.Config.Site)) continue;
+                // Taken by the people it's the station of. Someone else training there in spare time would never leave, and they'd stand idle
+                if (TrainingFirst && s.Assigned.Count >= s.Max && !s.Assigned.Contains(person)) continue;
                 train.Add((s.Row, s.Config.Site));
             }
         }
