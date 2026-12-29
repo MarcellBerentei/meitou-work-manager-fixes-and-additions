@@ -71,7 +71,7 @@ The mod plans again every 10 seconds of game time, and right after you change an
 
 ## What it does
 
-**Staffs your stations by skill.** Your best weaponsmith goes to the weapon bench, your best researcher to research. Anyone with 30 or more in a crafting or research skill keeps a place at a bench that uses it.
+**Staffs your stations by skill.** Your best weaponsmith goes to the weapon bench, your best researcher to research. Automatic machines such as Iron Refinery III/IV get the automatic-machine hauling job, and their empty inputs use the topping-up Hauling-to job. Anyone with 30 or more in a crafting or research skill keeps a place at a bench that uses it.
 
 **Puts food first.** Every farm, stove and silo in the food chain gets a worker before mines and benches do. You can change the order.
 

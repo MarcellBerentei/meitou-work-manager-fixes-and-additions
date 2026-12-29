@@ -6,6 +6,7 @@
     <DebugType>none</DebugType>
     <AssemblyName>WorkManager</AssemblyName>
     <RootNamespace>WorkManager</RootNamespace>
+    <MeitouPublicized>true</MeitouPublicized>
   </PropertyGroup>
   <ItemGroup>
     <!-- Match the installed game's version -->

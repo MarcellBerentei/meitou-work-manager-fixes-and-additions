@@ -113,6 +113,11 @@ public sealed record WorkView(bool Enabled, bool AutoTrain, bool WeaponXp, bool 
     public bool Roles { get; init; } = true;
 }
 
+static class SpecialRows
+{
+    public const string Engineering = "#engineering";
+}
+
 // One edit from the window. Kind picks which fields count
 public enum EditKind : byte
 {
@@ -121,6 +126,7 @@ public enum EditKind : byte
     SetManaged, // Person: A != 0
     SetCategories, // A: the priority order, packed (Categories.Pack)
     SetFlags,   // A bit 0 enabled, bit 1 auto-train, bit 2 weapon XP, bit 3 auto plan, bit 4 keep topped up, bit 5 medic and hauler
+    SetEngineeringRule, // rule A, threshold B, workers C
 }
 
 public sealed record WorkEdit(EditKind Kind, string Site, int A, int B, int C, ulong Person) : SimCommand, IPausedCommand;
@@ -140,7 +146,7 @@ sealed class WorkEditCodec : ICommandCodec<WorkEdit>
     public WorkEdit Read(BinaryReader reader, long tick)
     {
         var kind = (EditKind)reader.ReadByte();
-        if (kind > EditKind.SetFlags) throw new InvalidDataException("Unknown work manager edit.");
+        if (kind > EditKind.SetEngineeringRule) throw new InvalidDataException("Unknown work manager edit.");
         return new WorkEdit(kind, reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadUInt64()) { Tick = tick };
     }
 }

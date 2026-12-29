@@ -147,7 +147,8 @@ sealed class WorkUi(ModContext context) : IUiExtension
     {
         if (WorkSystem.Published.Stations.FirstOrDefault(s => s.Site == _selected) is not { } station) return;
         var next = change(station);
-        Send(EditKind.SetRule, station.Site, (int)next.Rule, next.Threshold, next.Workers);
+        Send(_selected == SpecialRows.Engineering ? EditKind.SetEngineeringRule : EditKind.SetRule,
+            station.Site, (int)next.Rule, next.Threshold, next.Workers);
     }
 
     internal void Manage(string argument)
@@ -236,7 +237,7 @@ sealed class WorkUi(ModContext context) : IUiExtension
         {
             Placement = new UiPlacement(width - 2 * Inset, height - 26 - 2 * Inset), Flow = UiFlow.Column, Gap = 3,
         };
-        if (view.Stations.Count == 0)
+        if (!view.Stations.Any(s => s.Site != SpecialRows.Engineering))
         {
             scroll.Children.Add(Label("none", "No finished stations yet. Build a bench, farm or training dummy.", width - 20, RowH, _muted));
         }
@@ -247,15 +248,24 @@ sealed class WorkUi(ModContext context) : IUiExtension
             var s = view.Stations[i];
             bool chosen = s.Site == (_selected ?? view.Stations[0].Site);
             var row = new UiNode("st" + i) { Placement = new UiPlacement(rowW, RowH), Flow = UiFlow.Row, Gap = 3 };
-            row.Children.Add(SmallButton("up" + i, "^", _up, s.Site, view.AutoPlan ? "Higher priority (turns the auto plan off)" : "Higher priority"));
-            row.Children.Add(SmallButton("dn" + i, "v", _down, s.Site, view.AutoPlan ? "Lower priority (turns the auto plan off)" : "Lower priority"));
+            bool engineering = s.Site == SpecialRows.Engineering;
+            if (!engineering)
+            {
+                row.Children.Add(SmallButton("up" + i, "^", _up, s.Site,
+                    view.AutoPlan ? "Higher priority (turns the auto plan off)" : "Higher priority"));
+                row.Children.Add(SmallButton("dn" + i, "v", _down, s.Site,
+                    view.AutoPlan ? "Lower priority (turns the auto plan off)" : "Lower priority"));
+            }
             int want = Math.Min(s.Workers, s.MaxWorkers);
             string fill = s.Rule == StationRule.Off ? "off" : $"{s.Assigned.Count}/{want}";
             row.Children.Add(new UiNode("pick" + i, UiNodeKind.Button)
             {
-                Placement = new UiPlacement(rowW - 2 * (RowH + 3), RowH), Style = chosen ? _rowChosen : _row,
-                Text = $"{i + 1}.  {s.Name}   #9a9488{Rules.Label(s.Rule, s.Threshold)}  ·  {fill}", Action = _select, Argument = s.Site,
-                Tooltip = $"{s.Name}: uses {s.Skill}" + (s.Dummy ? $", trains up to {s.Cap}" : ""),
+                Placement = new UiPlacement(engineering ? rowW : rowW - 2 * (RowH + 3), RowH), Style = chosen ? _rowChosen : _row,
+                Text = engineering ? $"Engineering   #9a9488{Rules.Label(s.Rule, s.Threshold)}  ·  {fill}"
+                    : $"{i + 1}.  {s.Name}   #9a9488{Rules.Label(s.Rule, s.Threshold)}  ·  {fill}",
+                Action = _select, Argument = s.Site,
+                Tooltip = engineering ? "Assign the JobBuilder job to people selected by the engineering rule"
+                    : $"{s.Name}: uses {s.Skill}" + (s.Dummy ? $", trains up to {s.Cap}" : ""),
             });
             scroll.Children.Add(row);
         }

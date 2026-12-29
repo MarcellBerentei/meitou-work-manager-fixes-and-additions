@@ -157,25 +157,32 @@ static class MeitouWindow
             }
             y += rowH + gap;
         }
-        if (view.Stations.Count == 0) c.Text("No finished stations yet. Build a bench, farm or training dummy.", x, y + 4 * s, 12, t.Main);
+        if (!view.Stations.Any(st => st.Site != SpecialRows.Engineering))
+            c.Text("No finished stations yet. Build a bench, farm or training dummy.", x, y + 4 * s, 12, t.Main);
         string auto = view.AutoPlan ? " (turns the auto plan off)" : "";
         for (int i = 0; i < view.Stations.Count; i++, y += rowH + gap)
         {
             if (y < well.Y || y + rowH > well.Y + well.Height) continue;   // the game's buttons ignore the well's clip, so only whole rows
             var st = view.Stations[i];
+            bool engineering = st.Site == SpecialRows.Engineering;
             float sb = rowH;
-            if (c.Button("up" + i, new UiRect(x, y, sb, rowH), "^", tooltip: "Higher priority" + auto)) ui.Move(st.Site, -1);
-            if (c.Button("dn" + i, new UiRect(x + sb + 3 * s, y, sb, rowH), "v", tooltip: "Lower priority" + auto)) ui.Move(st.Site, +1);
+            if (!engineering)
+            {
+                if (c.Button("up" + i, new UiRect(x, y, sb, rowH), "^", tooltip: "Higher priority" + auto)) ui.Move(st.Site, -1);
+                if (c.Button("dn" + i, new UiRect(x + sb + 3 * s, y, sb, rowH), "v", tooltip: "Lower priority" + auto)) ui.Move(st.Site, +1);
+            }
 
-            var row = new UiRect(x + 2 * (sb + 3 * s), y, w - 2 * (sb + 3 * s), rowH);
+            var row = new UiRect(engineering ? x : x + 2 * (sb + 3 * s), y,
+                engineering ? w : w - 2 * (sb + 3 * s), rowH);
             bool isChosen = st.Site == chosen;
             int want = Math.Min(st.Workers, st.MaxWorkers);
             string fill = st.Rule == StationRule.Off ? "off" : $"{st.Assigned.Count}/{want}";
             if (c.Button("pick" + i, row, "", selected: isChosen,
-                tooltip: $"{st.Name}: uses {st.Skill}" + (st.Dummy ? $", trains up to {st.Cap}" : "")))
+                tooltip: engineering ? "Assign the JobBuilder job to people selected by the engineering rule"
+                    : $"{st.Name}: uses {st.Skill}" + (st.Dummy ? $", trains up to {st.Cap}" : "")))
                 ui.Selected = st.Site;
             var ink = isChosen ? t.SelectedInk : t.Main;
-            c.Text($"{i + 1}. {st.Name}", row.X + 8 * s, row.Y + 6 * s, 12, ink);
+            c.Text(engineering ? "Engineering" : $"{i + 1}. {st.Name}", row.X + 8 * s, row.Y + 6 * s, 12, ink);
             string right = $"{Rules.Label(st.Rule, st.Threshold)}  {fill}";
             c.Text(right, row.X + row.Width - Measure(right, s) - 8 * s, row.Y + 6 * s, 11, isChosen ? ink : t.GreyedBright);
         }
